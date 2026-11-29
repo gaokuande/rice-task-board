@@ -1,4 +1,4 @@
-const state = { data: null, activeTask: null }
+const state = { data: null, activeTask: null, category: '全部' }
 const $ = (selector) => document.querySelector(selector)
 const $$ = (selector) => Array.from(document.querySelectorAll(selector))
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch])
@@ -39,6 +39,7 @@ function load() {
 function renderAll() {
   renderHeader()
   renderStats()
+  renderFilters()
   renderTasks()
   renderProducts()
   renderMine()
@@ -63,25 +64,37 @@ function renderStats() {
   $('#todayLabel').textContent = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'short' }).format(new Date())
 }
 
+function renderFilters() {
+  const categories = ['全部', ...new Set(state.data.tasks.map((task) => task.category))]
+  $('#taskFilters').innerHTML = categories.map((name) =>
+    `<button class="filter-chip ${state.category === name ? 'active' : ''}" type="button" data-category="${esc(name)}">${esc(name)}</button>`
+  ).join('')
+}
+
 function renderTasks() {
   const { tasks, me } = state.data
   const pointLabel = state.data.config.pointLabel
-  $('#taskGrid').innerHTML = tasks.map((task) => {
+  const visible = state.category === '全部' ? tasks : tasks.filter((task) => task.category === state.category)
+  $('#taskGrid').innerHTML = visible.map((task) => {
     const claim = me.claims[task.id]
     const warm = ['乡村文旅', '低碳生活'].includes(task.category)
-    let action = '<button class="btn btn-primary" type="button" data-action="claim">领取任务</button>'
+    let action = '<button class="btn btn-primary" type="button" data-action="claim" data-id="' + esc(task.id) + '">领取任务</button>'
     if (!me.user) action = '<button class="btn btn-outline" type="button" data-action="login">登录后领取</button>'
     else if (claim?.status === 'claimed') action = '<button class="btn btn-primary" type="button" data-action="complete" data-id="' + esc(task.id) + '">完成任务</button>'
     else if (claim?.status === 'completed') action = '<span class="status-done">已完成</span>'
+    const progress = claim?.status === 'claimed'
+      ? '<div class="task-progress"><span>进行中</span><span class="track"><i style="width:45%"></i></span><span>待提交小结</span></div>'
+      : ''
     return `<article class="card">
       <div class="card-top"><span class="tag ${warm ? 'warm' : ''}">${esc(task.category)}</span><span class="reward">+${task.reward} ${esc(pointLabel)}</span></div>
       <h3>${esc(task.title)}</h3>
       <div class="meta"><span>${esc(task.village)}</span><span>截止 ${esc(task.deadline)}</span></div>
       <p class="desc">${esc(task.description)}</p>
       <ol class="steps">${task.steps.map((step) => `<li>${esc(step)}</li>`).join('')}</ol>
-      <div class="card-foot"><small>发布：${esc(task.issuer)}</small>${action}</div>
+      ${progress}
+      <div class="card-foot"><span class="issuer"><span class="issuer-avatar">${esc(task.issuer.slice(0, 1))}</span><small>发布：${esc(task.issuer)}</small></span>${action}</div>
     </article>`
-  }).join('')
+  }).join('') || '<div class="mine-empty">这个分类暂时没有任务。</div>'
 }
 
 function renderProducts() {
@@ -213,6 +226,13 @@ async function buy(sku) {
 }
 
 document.addEventListener('click', (event) => {
+  const chip = event.target.closest('[data-category]')
+  if (chip) {
+    state.category = chip.dataset.category
+    renderFilters()
+    renderTasks()
+    return
+  }
   const tab = event.target.closest('[data-tab]')
   if (tab) return setTab(tab.dataset.tab)
   if (event.target.closest('#authButton')) return state.data?.me?.user ? logout() : login()
