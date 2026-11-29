@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123c2d"/>
+      <stop offset="0.55" stop-color="#1f6b4f"/>
+      <stop offset="1" stop-color="#2c7d5d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f2c879"/>
+      <stop offset="1" stop-color="#e39a3a"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#ffffff" opacity="0.09"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+  <circle cx="1040" cy="90" r="220" fill="#ffffff" opacity="0.045"/>
+  <circle cx="1120" cy="560" r="170" fill="#f2c879" opacity="0.07"/>
+
+  <g transform="translate(82,80)" opacity="0.95">
+    <rect width="52" height="52" rx="14" fill="#ffffff" opacity="0.14"/>
+    <path d="M26 42V18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M26 24c-8-1-12-6-12-13 8 0 12 5 12 13Zm0 0c8-1 12-6 12-13-8 0-12 5-12 13Zm0 9c-8-1-12-6-12-13 8 0 12 5 12 13Zm0 0c8-1 12-6 12-13-8 0-12 5-12 13Z" fill="#f2c879"/>
+  </g>
+
+  <text x="82" y="205" fill="#f2c879" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="22" font-weight="700" letter-spacing="7">大理数字乡建黑客松 · 参赛作品</text>
+  <text x="82" y="300" fill="#ffffff" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="82" font-weight="700" letter-spacing="2">稻米任务公告栏</text>
+  <rect x="82" y="326" width="150" height="6" rx="3" fill="url(#accent)"/>
+  <text x="82" y="392" fill="#e8f1e9" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="34" font-weight="500">把真实乡村需求，变成可参与的微任务</text>
+  <text x="82" y="446" fill="#cfe2d4" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="24">领任务 · 留记录 · 换稻米 —— 一条激励乡村共治的闭环</text>
+
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="19" font-weight="600">
+    <rect x="82" y="500" width="222" height="42" rx="21" fill="#ffffff" opacity="0.12"/>
+    <text x="193" y="527" fill="#ffffff" text-anchor="middle">乡建Dao 数字身份</text>
+    <rect x="318" y="500" width="222" height="42" rx="21" fill="#ffffff" opacity="0.12"/>
+    <text x="429" y="527" fill="#ffffff" text-anchor="middle">DEMO 积分支付</text>
+    <rect x="554" y="500" width="222" height="42" rx="21" fill="#ffffff" opacity="0.12"/>
+    <text x="665" y="527" fill="#ffffff" text-anchor="middle">社区广场分享</text>
+  </g>
+
+  <text x="82" y="590" fill="#a9c8b3" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="18">Node.js 零依赖 · 完整端到端测试 · 可公开体验</text>
+</svg>
