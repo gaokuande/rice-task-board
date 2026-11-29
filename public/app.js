@@ -53,7 +53,9 @@ function renderHeader() {
   $('#authButton').textContent = me.user ? `${me.user.name} · 退出` : (config.demoMode ? '模拟登录' : '乡建Dao 登录')
   $('#balanceLabel').textContent = config.demoMode ? '我的模拟余额' : `我的 ${config.pointLabel} 余额`
   $('#balanceValue').textContent = me.user ? (config.demoMode ? `${me.balance ?? 0}` : '以钱包为准') : '--'
-  $('#faucetButton').textContent = me.user ? (config.demoMode ? '领取 10' : '去领取') : '领取 10'
+  const faucet = $('#faucetButton')
+  faucet.hidden = !config.faucetUrl
+  faucet.textContent = config.demoMode ? '领取 10' : '去领取'
 }
 
 function renderStats() {
@@ -165,6 +167,7 @@ async function logout() {
 }
 
 async function claimFaucet() {
+  if (!state.data.config.faucetUrl) return
   if (!state.data.me.user) return login()
   if (!state.data.config.demoMode) {
     window.open(state.data.config.faucetUrl, '_blank', 'noopener')

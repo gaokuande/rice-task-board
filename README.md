@@ -1,6 +1,6 @@
 # 稻米任务公告栏
 
-面向大理在地社区的最小可用原型：把真实的乡村需求拆成可领取的任务，用乡建Dao 数字身份记录参与过程，用 DEMO 积分购买生态农产，并可把任务成果分享到乡建社区广场。
+面向大理在地社区的最小可用原型：把真实的乡村需求拆成可领取的任务，用乡建Dao 数字身份记录参与过程，用积分（DEMO 或稻米）购买生态农产，并可把任务成果分享到乡建社区广场。
 
 本项目是从零实现的独立作品，没有复制参考游戏的代码，只遵循官方 `xjdao2025/integration` 的接口约定。
 
@@ -10,7 +10,7 @@
 - **任务闭环**：登录后领取 → 填写小结 → 标记完成 → 可选一键发布到乡建社区广场。
 - **购买界面**：4 款生态农产 / CSA 商品，服务端定价，跳转 Rice 收银台，回跳后服务端查单与幂等交付。
 - **模拟环境**：未配置凭证时自动进入演示模式，可模拟登录、领取 10 DEMO、模拟收银台付款。
-- **真实接入**：乡建Dao OAuth（授权码 + PKCE S256）、DEMO 积分收款、社区广场发帖，均按环境变量切换。
+- **真实接入**：乡建Dao OAuth（授权码 + PKCE S256）、积分收款（DEMO 或稻米）、社区广场发帖，均按环境变量切换。
 
 ## 本地演示
 
@@ -39,7 +39,7 @@ cp .env.test.example .env
 填写三项关键信息：
 
 1. **HTTPS 域名**：把域名反代到本服务，保留查询参数。示例用 `https://farm.example.com`。
-2. **乡建Dao 登录**：向管理员登记应用，环境填「xjdao.net 测试站」，回调 `https:/`*`/farm.example.com/auth/xjdao/callback`，scope `identity profile posts:write`。拿到 `XJDAO_CLIENT_ID`&#x20;*/ `XJDAO_CLIENT_SECRET`。如果管理员未开放发帖权限，把 `XJDAO_SCOPE` 改成 `identity profile`。
+2. **乡建Dao 登录**：向管理员登记应用，环境填「xjdao.net 测试站」，回调 `https://farm.example.com/auth/xjdao/callback`，scope `identity profile posts:write`。拿到 `XJDAO_CLIENT_ID` 和 `XJDAO_CLIENT_SECRET`。如果管理员未开放发帖权限，把 `XJDAO_SCOPE` 改成 `identity profile`。
 3. **积分收款**：用收款账号登录 `https://xjdao.net/developer/payments`，注册积分支付应用，收款积分选 **DEMO**，返回地址填 `https://farm.example.com/rice/return`，取得 `RICE_PAYMENT_KEY`。
 
 然后：
@@ -48,7 +48,28 @@ cp .env.test.example .env
 set -a; . ./.env; set +a; npm start
 ```
 
-测试积分是 DEMO，资产 ID `3mzxroabg7i5s`。任何乡建Dao 账号都能在 <https://point-demo.xjdao.net/faucet> 领 10 DEMO。价格通过 `RICE_PRICE_DIVISOR=100` 缩小，100 稻米显示为 1 DEMO，足以完成付款验收。
+测试积分是 DEMO，资产 ID `3mzxroabg7i5s`。任何乡建Dao 账号都能在 <https://point-demo.xjdao.net/faucet> 领 10 DEMO。价格通过 `RICE_PRICE_DIVISOR=100` 缩小，100 显示为 1 DEMO，足以完成付款验收。
+
+## 切换到稻米积分
+
+如果要收真实稻米而不是 DEMO：
+
+```bash
+cp .env.rice.example .env
+```
+
+然后：
+
+1. 在 `https://xjdao.net/developer/payments` 注册收款应用时，**收款积分选「稻米」**；收款账号必须有稻米钱包。
+2. 从应用卡片复制「查看密钥」的完整值 → `RICE_PAYMENT_KEY`。
+3. 从应用卡片复制「积分 ID」→ `RICE_POINT_ID`。**不要沿用 DEMO 的 `3mzxroabg7i5s`**，否则查单会报资产不匹配。
+4. `RICE_POINT_LABEL=稻米`，`FAUCET_CLAIM_URL` 留空，页面会自动隐藏「领取 10」按钮。
+5. 回调和返回地址仍填你自己的 HTTPS 域名：`/auth/xjdao/callback`、`/rice/return`。
+6. 付款账号需要持有稻米；不能用收款账号自己付款。
+
+启动方式与上面相同。代码会走真实 Rice API：`POST /v1/payment-intents` 建单、跳 `https://xjdao.net/point-checkout/...`、回跳 `GET /v1/payment-intents/{id}` 查单并核验资产、金额、交易号后幂等交付。
+
+> 若使用正式环境（非 `xjdao.net`），把 `XJDAO_*`、`RICE_*` 的 origin 改成实际分配域名，并确认该环境已给收款账号开通稻米资产与钱包。
 
 ## 验收清单
 
