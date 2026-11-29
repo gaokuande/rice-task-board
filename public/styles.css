@@ -86,6 +86,8 @@ body {
   border: 1px solid #f0d9a8;
   white-space: nowrap;
 }
+a.badge { text-decoration: none; cursor: pointer; }
+a.badge:hover { filter: brightness(.97); }
 .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .75; }
 .badge-live { background: var(--green-soft); color: var(--green); border-color: #bfd9c7; }
 
