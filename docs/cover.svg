@@ -34,7 +34,7 @@
     <rect x="82" y="500" width="222" height="42" rx="21" fill="#ffffff" opacity="0.12"/>
     <text x="193" y="527" fill="#ffffff" text-anchor="middle">乡建Dao 数字身份</text>
     <rect x="318" y="500" width="222" height="42" rx="21" fill="#ffffff" opacity="0.12"/>
-    <text x="429" y="527" fill="#ffffff" text-anchor="middle">DEMO 积分支付</text>
+    <text x="429" y="527" fill="#ffffff" text-anchor="middle">稻米积分支付</text>
     <rect x="554" y="500" width="222" height="42" rx="21" fill="#ffffff" opacity="0.12"/>
     <text x="665" y="527" fill="#ffffff" text-anchor="middle">社区广场分享</text>
   </g>
