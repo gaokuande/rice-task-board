@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>稻米任务公告栏 · 乡建Dao 大理站</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="稻米任务公告栏首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34"><path d="M20 34V14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M20 18c-6-1-9-5-9-10 6 0 9 4 9 10Zm0 0c6-1 9-5 9-10-6 0-9 4-9 10Zm0 7c-6-1-9-5-9-10 6 0 9 4 9 10Zm0 0c6-1 9-5 9-10-6 0-9 4-9 10Z" fill="currentColor" opacity=".85"/></svg>
+      </span>
+      <span class="brand-text"><strong>稻米任务公告栏</strong><small>乡建Dao 大理站 · 原型演示</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="modeBadge" class="badge badge-demo">模拟环境</span>
+      <button id="authButton" class="btn btn-ghost" type="button">登录</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">把真实乡村需求，变成可参与的小任务</p>
+        <h1>一块田的事，<br>大家一起做。</h1>
+        <p class="hero-desc">领取来自大理在地社区的任务，用照片、观察和记录留下痕迹。完成后可将成果分享到乡建社区广场；喜欢的农产，也能直接用稻米积分购买。</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="button" data-tab="tasks">去看看任务</button>
+          <button class="btn btn-outline" type="button" data-tab="shop">逛逛稻米好物</button>
+        </div>
+      </div>
+      <div class="hero-card" aria-label="今日概览">
+        <div class="hero-card-top">
+          <span class="pill">今日公告</span>
+          <span id="todayLabel"></span>
+        </div>
+        <div class="stat-row">
+          <div><strong id="statTasks">0</strong><span>在招任务</span></div>
+          <div><strong id="statReward">0</strong><span>稻米奖励池</span></div>
+        </div>
+        <div class="balance-box">
+          <div><small id="balanceLabel">我的模拟余额</small><strong id="balanceValue">--</strong></div>
+          <button id="faucetButton" class="btn btn-small" type="button">领取 10</button>
+        </div>
+        <p class="hero-note">登录后可领取任务、记录进度、查看订单。</p>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="主导航">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="tasks" type="button">任务公告栏</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="shop" type="button">稻米购买</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="mine" type="button">我的记录</button>
+    </nav>
+
+    <section id="panel-tasks" class="panel active" role="tabpanel">
+      <div class="section-head">
+        <div><h2>正在招募</h2><p>每个任务都来自真实乡村场景，领取后按步骤完成即可。</p></div>
+        <span class="section-count" id="taskCount"></span>
+      </div>
+      <div id="taskGrid" class="grid task-grid"></div>
+    </section>
+
+    <section id="panel-shop" class="panel" role="tabpanel">
+      <div class="section-head">
+        <div><h2>稻米好物</h2><p>用乡建Dao 积分直接付款，订单与发货信息会留在你的记录里。</p></div>
+        <span class="section-count">测试价按 1/100 缩放</span>
+      </div>
+      <div id="productGrid" class="grid product-grid"></div>
+    </section>
+
+    <section id="panel-mine" class="panel" role="tabpanel">
+      <div class="mine-layout">
+        <div class="mine-card">
+          <h2>我领取的任务</h2>
+          <div id="myTasks" class="mine-list"></div>
+        </div>
+        <div class="mine-card">
+          <h2>我的订单</h2>
+          <div id="myOrders" class="mine-list"></div>
+        </div>
+        <div class="mine-card wide">
+          <h2>分享到社区广场</h2>
+          <div id="myPosts" class="mine-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>稻米任务公告栏</strong><span>接入乡建Dao 数字身份 · DEMO 积分支付 · 社区广场分享</span></div>
+    <div class="footer-links">
+      <a href="https://github.com/xjdao2025/integration" target="_blank" rel="noreferrer">接入文档</a>
+      <a href="https://point-demo.xjdao.net/faucet" target="_blank" rel="noreferrer">领取 DEMO</a>
+    </div>
+  </footer>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" type="button" data-close="1" aria-label="关闭">×</button>
+      <h2 id="modalTitle">完成任务</h2>
+      <p id="modalTask" class="modal-sub"></p>
+      <form id="completeForm">
+        <label for="noteInput">任务小结</label>
+        <textarea id="noteInput" rows="5" maxlength="300" placeholder="写下你观察到的变化、遇到的问题或一张照片的说明"></textarea>
+        <label class="check-line"><input id="shareInput" type="checkbox" checked> 同步分享到乡建社区广场</label>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close="1">取消</button>
+          <button class="btn btn-primary" type="submit">提交完成</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "rice-task-board",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "稻米任务公告栏与积分购买界面 · 乡建DAO 大理黑客松",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "test": "node test/e2e.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
