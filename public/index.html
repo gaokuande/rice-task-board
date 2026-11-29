@@ -116,6 +116,14 @@
         <label for="noteInput">任务小结</label>
         <textarea id="noteInput" rows="5" maxlength="300" placeholder="写下你观察到的变化、遇到的问题或一张照片的说明"></textarea>
         <label class="check-line"><input id="shareInput" type="checkbox" checked> 同步分享到乡建社区广场</label>
+        <div class="article-fields">
+          <label for="articleUrl">文章链接（可选，HTTPS）</label>
+          <input id="articleUrl" type="url" placeholder="https://example.com/field-note">
+          <label for="articleTitle">文章标题（可选）</label>
+          <input id="articleTitle" type="text" maxlength="120" placeholder="例如：稻田第一周观察">
+          <label for="articleDescription">文章简介（可选）</label>
+          <input id="articleDescription" type="text" maxlength="120" placeholder="一句话介绍这篇文章">
+        </div>
         <div class="modal-actions">
           <button class="btn btn-ghost" type="button" data-close="1">取消</button>
           <button class="btn btn-primary" type="submit">提交完成</button>

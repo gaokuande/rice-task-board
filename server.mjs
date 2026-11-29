@@ -62,7 +62,14 @@ function checkOrigin(req) {
 
 function sessionUser(session) {
   if (!session) return null
-  return { id: session.sub, handle: session.handle, name: session.name || session.handle, demo: session.demo, canShare: session.writeUntil > Date.now() }
+  return {
+    id: session.sub,
+    handle: session.handle,
+    name: session.name || session.handle,
+    provider: oauth.sessionProvider(session),
+    demo: session.demo,
+    canShare: session.writeUntil > Date.now(),
+  }
 }
 
 function myOrders(userId) {
@@ -89,7 +96,12 @@ function bootstrap(req) {
       appName: config.appName,
       demoMode: config.demoMode,
       pointLabel: config.rice.label,
-      faucetUrl: config.faucetUrl,
+      faucetUrl: config.faucet.claimUrl,
+      faucetConfigured: config.faucet.enabled,
+      authProviders: {
+        xjdao: config.xjdao.enabled,
+        semi: config.semi.enabled,
+      },
       publicOrigin: config.publicOrigin,
     },
     tasks: tasks.map((task) => ({
@@ -103,7 +115,7 @@ function bootstrap(req) {
           balance: config.demoMode ? rice.demoBalance(user.id) : null,
           claims: store.myClaims(user.id),
           orders: myOrders(user.id),
-          posts: store.myPosts(user.id).map((post) => ({ id: post.id, text: post.text, postUrl: post.postUrl, at: post.at })),
+          posts: store.myPosts(user.id).map((post) => ({ id: post.id, text: post.text, article: post.article || null, postUrl: post.postUrl, at: post.at })),
         }
       : { user: null, balance: null, claims: {}, orders: [], posts: [] },
   }
@@ -114,6 +126,10 @@ async function settle(riceId, session) {
   if (!local) throw new HttpError(404, '支付订单不存在')
   if (session && local.userId !== session.sub) throw new HttpError(403, '这不是当前账号的订单')
   const payment = await rice.getPayment(riceId)
+  if (payment.status && payment.status !== local.status && !local.fulfilledAt) {
+    local.status = payment.status
+    store.saveOrder(local)
+  }
   if (rice.verifyPayment(payment, local)) rice.fulfill(riceId, payment.transaction_id)
   return store.orderByRice(riceId)
 }
@@ -138,9 +154,12 @@ async function handle(req, res) {
 
   if (method === 'GET' && path === '/api/bootstrap') return json(res, 200, bootstrap(req))
 
-  if (method === 'GET' && path === '/auth/xjdao/start') return oauth.start(req, res, url)
-  if (method === 'GET' && path === '/auth/xjdao/callback') return await oauth.callback(req, res, url)
-  if (method === 'GET' && path === '/mock/login') return oauth.start(req, res, url)
+  if (method === 'GET' && path === '/auth/start') return oauth.choose(req, res)
+  if (method === 'GET' && path === '/auth/xjdao/start') return oauth.startXjdao(req, res)
+  if (method === 'GET' && path === '/auth/xjdao/callback') return await oauth.callbackXjdao(req, res, url)
+  if (method === 'GET' && path === '/auth/semi/start') return oauth.startSemi(req, res)
+  if (method === 'GET' && path === '/auth/semi/callback') return await oauth.callbackSemi(req, res, url)
+  if (method === 'GET' && path === '/mock/login') return oauth.choose(req, res)
   if (method === 'POST' && path === '/mock/login') {
     checkOrigin(req)
     const cookie = oauth.mockLogin(req)
@@ -153,11 +172,11 @@ async function handle(req, res) {
     return oauth.logout(res)
   }
 
-  if (method === 'POST' && path === '/api/demo/faucet/claim') {
+  if (method === 'POST' && (path === '/api/faucet/claim' || path === '/api/demo/faucet/claim')) {
     checkOrigin(req)
     const session = oauth.requireSession(req)
-    const balance = rice.claimDemoFaucet(session.sub)
-    return json(res, 200, { ok: true, balance })
+    const result = await rice.claimFaucet(oauth.faucetUserId(session))
+    return json(res, 200, { ok: true, ...result })
   }
 
   const taskMatch = path.match(/^\/api\/tasks\/([a-z0-9-]+)\/(claim|complete)$/)
@@ -180,7 +199,14 @@ async function handle(req, res) {
     const current = store.getClaim(session.sub, task.id)
     if (!current || current.status !== 'claimed') throw new HttpError(409, '请先领取任务')
     let post = null
-    if (body.share) post = await oauth.publish(session, `【稻米任务】${task.title}\n${note}\n#乡建Dao #稻米任务公告栏`, randomUUID())
+    if (body.share) {
+      const article = {
+        url: body.articleUrl,
+        title: body.articleTitle,
+        description: body.articleDescription,
+      }
+      post = await oauth.publish(session, `【稻米任务】${task.title}\n${note}\n#乡建Dao #稻米任务公告栏`, randomUUID(), article)
+    }
     const claim = { ...current, status: 'completed', note, completedAt: Date.now(), postUrl: post?.postUrl || null }
     store.setClaim(session.sub, task.id, claim)
     return json(res, 200, { ok: true, claim, post })
@@ -194,7 +220,7 @@ async function handle(req, res) {
     if (!product) throw new HttpError(422, '商品不存在')
     const amount = displayPrice(product, config.rice.divisor)
     if (config.demoMode && rice.demoBalance(session.sub) < amount) {
-      throw new HttpError(402, `模拟余额不足，请先领取 10 ${config.rice.label}`)
+      throw new HttpError(402, `测试余额不足，请先领取 10 ${config.rice.label}`)
     }
     const activeView = myOrders(session.sub).find((order) => order.sku === product.sku && order.status === 'pending' && !order.fulfilledAt)
     let payment

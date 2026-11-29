@@ -54,7 +54,7 @@ function renderHeader() {
   $('#balanceLabel').textContent = `我的 ${config.pointLabel} 余额`
   $('#balanceValue').textContent = me.user ? (config.demoMode ? `${me.balance ?? 0}` : '以钱包为准') : '--'
   const faucet = $('#faucetButton')
-  faucet.hidden = !config.faucetUrl
+  faucet.hidden = !(config.faucetUrl || config.faucetConfigured)
   faucet.textContent = config.demoMode ? '领取 10' : '去领取'
 }
 
@@ -141,7 +141,7 @@ function renderMine() {
     : '<div class="mine-empty">还没有购买记录。</div>'
 
   minePosts.innerHTML = me.posts.length
-    ? me.posts.map((post) => `<div class="mine-item"><strong>${esc(post.text.split('\n')[0])}</strong><p>${esc(post.text)}</p><a href="${esc(post.postUrl)}" target="_blank" rel="noreferrer">查看帖子 →</a></div>`).join('')
+    ? me.posts.map((post) => `<div class="mine-item"><strong>${esc(post.text.split('\n')[0])}</strong><p>${esc(post.text)}</p>${post.article?.url ? `<p class="post-article">文章：${esc(post.article.title || post.article.url)}</p>` : ''}<a href="${esc(post.postUrl)}" target="_blank" rel="noreferrer">查看帖子 →</a></div>`).join('')
     : '<div class="mine-empty">完成任务时勾选分享，内容会出现在这里。</div>'
 }
 
@@ -155,8 +155,7 @@ function setTab(name) {
 }
 
 function login() {
-  const { config } = state.data
-  window.location.href = config.demoMode ? '/mock/login' : '/auth/xjdao/start'
+  window.location.href = '/auth/start'
 }
 
 async function logout() {
@@ -167,15 +166,20 @@ async function logout() {
 }
 
 async function claimFaucet() {
-  if (!state.data.config.faucetUrl) return
+  const { config } = state.data
+  if (!config.faucetUrl && !config.faucetConfigured) return
   if (!state.data.me.user) return login()
-  if (!state.data.config.demoMode) {
-    window.open(state.data.config.faucetUrl, '_blank', 'noopener')
+  if (!config.demoMode && !config.faucetConfigured) {
+    window.open(config.faucetUrl, '_blank', 'noopener')
     return
   }
   try {
-    const result = await api('/api/demo/faucet/claim', { method: 'POST' })
-    toast(`已领取 10 ${state.data.config.pointLabel}，当前余额 ${result.balance}`)
+    const result = await api('/api/faucet/claim', { method: 'POST' })
+    if (config.demoMode) {
+      toast(`已领取 10 ${config.pointLabel}，当前余额 ${result.balance}`)
+    } else {
+      toast(`已领取 ${result.amount ?? ''} ${config.pointLabel}，交易尾号 ${String(result.transactionId || '').slice(-8)}`)
+    }
     await load()
   } catch (error) { toast(error.message) }
 }
@@ -195,6 +199,9 @@ function openModal(id) {
   state.activeTask = id
   $('#modalTask').textContent = task.title
   $('#noteInput').value = ''
+  $('#articleUrl').value = ''
+  $('#articleTitle').value = ''
+  $('#articleDescription').value = ''
   $('#shareInput').checked = true
   $('#modal').hidden = false
   $('#noteInput').focus()
@@ -209,10 +216,13 @@ async function completeTask(event) {
   event.preventDefault()
   const note = $('#noteInput').value.trim()
   const share = $('#shareInput').checked
+  const articleUrl = $('#articleUrl').value.trim()
+  const articleTitle = $('#articleTitle').value.trim()
+  const articleDescription = $('#articleDescription').value.trim()
   try {
     await api(`/api/tasks/${state.activeTask}/complete`, {
       method: 'POST',
-      body: JSON.stringify({ note, share }),
+      body: JSON.stringify({ note, share, articleUrl, articleTitle, articleDescription }),
     })
     closeModal()
     toast(share ? '任务已完成，并分享到社区广场' : '任务已完成')

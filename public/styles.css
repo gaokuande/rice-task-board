@@ -426,6 +426,11 @@ footer strong { display: block; color: var(--ink); font-size: 14px; margin-botto
 .modal-card textarea:focus { outline: none; box-shadow: var(--ring); border-color: var(--green); }
 .check-line { display: flex !important; align-items: center; gap: 8px; margin: 14px 0 0 !important; font-weight: 500 !important; cursor: pointer; }
 .check-line input { accent-color: var(--green); width: 16px; height: 16px; }
+.article-fields { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.article-fields label:not(:first-child) { margin-top: 10px; }
+.article-fields input { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; background: #fff; }
+.article-fields input:focus { outline: none; border-color: var(--green); box-shadow: var(--ring); }
+.post-article { color: var(--muted); font-size: 12px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 
 .toast {

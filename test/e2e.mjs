@@ -61,8 +61,13 @@ async function main() {
 
   const bootstrap = await (await request('/api/bootstrap')).json()
   assert(bootstrap.config.demoMode === true, 'Expected demo mode')
+  assert(bootstrap.config.authProviders.xjdao === false, 'Unexpected xjdao provider')
+  assert(bootstrap.config.authProviders.semi === false, 'Unexpected semi provider')
   assert(bootstrap.tasks.length === 6, 'Expected 6 tasks')
   assert(bootstrap.products.length === 4, 'Expected 4 products')
+
+  const authStart = await request('/auth/start')
+  assert(authStart.status === 303 && authStart.headers.get('location') === '/mock/login', 'Auth chooser failed')
 
   const login = await request('/mock/login', { method: 'POST', body: 'user=demo-user-a' })
   assert(login.status === 303 && cookie.startsWith('sid='), 'Mock login failed')
@@ -72,7 +77,12 @@ async function main() {
 
   const completed = await request('/api/tasks/field-log/complete', {
     method: 'POST',
-    body: JSON.stringify({ note: '记录了第一周的水位变化。', share: true }),
+    body: JSON.stringify({
+      note: '记录了第一周的水位变化。',
+      share: true,
+      articleUrl: 'https://example.com/field-note',
+      articleTitle: '稻田第一周观察',
+    }),
   })
   assert(completed.status === 200, 'Task completion failed')
 
@@ -103,8 +113,9 @@ async function main() {
   assert(after.me.balance === 9, 'Balance was not deducted exactly once')
   assert(after.me.orders[0]?.status === 'succeeded', 'Order was not fulfilled')
   assert(after.me.posts.length === 1, 'Community square share was not recorded')
+  assert(after.me.posts[0]?.article?.url === 'https://example.com/field-note', 'Article card was not recorded')
 
-  console.log('PASS: bootstrap, login, claim, share, faucet, order, payment return, idempotency')
+  console.log('PASS: bootstrap, login, claim, article share, faucet, order, payment return, idempotency')
 }
 
 main()
