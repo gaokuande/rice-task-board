@@ -48,10 +48,10 @@ function renderAll() {
 function renderHeader() {
   const { config, me } = state.data
   const badge = $('#modeBadge')
-  badge.textContent = config.demoMode ? '模拟环境' : '测试站'
+  badge.textContent = config.demoMode ? '注册' : '测试站'
   badge.classList.toggle('badge-live', !config.demoMode)
-  $('#authButton').textContent = me.user ? `${me.user.name} · 退出` : (config.demoMode ? '模拟登录' : '乡建Dao 登录')
-  $('#balanceLabel').textContent = config.demoMode ? '我的模拟余额' : `我的 ${config.pointLabel} 余额`
+  $('#authButton').textContent = me.user ? `${me.user.name} · 退出` : '登录'
+  $('#balanceLabel').textContent = `我的 ${config.pointLabel} 余额`
   $('#balanceValue').textContent = me.user ? (config.demoMode ? `${me.balance ?? 0}` : '以钱包为准') : '--'
   const faucet = $('#faucetButton')
   faucet.hidden = !config.faucetUrl

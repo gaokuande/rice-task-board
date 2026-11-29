@@ -1,6 +1,6 @@
 # 稻米任务公告栏
 
-面向大理在地社区的最小可用原型：把真实的乡村需求拆成可领取的任务，用乡建Dao 数字身份记录参与过程，用积分（DEMO 或稻米）购买生态农产，并可把任务成果分享到乡建社区广场。
+面向大理在地社区的最小可用原型：把真实的乡村需求拆成可领取的任务，用乡建Dao 数字身份记录参与过程，用稻米积分购买生态农产，并可把任务成果分享到乡建社区广场。
 
 本项目是从零实现的独立作品，没有复制参考游戏的代码，只遵循官方 `xjdao2025/integration` 的接口约定。
 
@@ -9,8 +9,8 @@
 - **任务公告栏**：6 条来自喜洲、周城、巍山、洱源等地的真实场景任务，含奖励、截止日、步骤、发布方。
 - **任务闭环**：登录后领取 → 填写小结 → 标记完成 → 可选一键发布到乡建社区广场。
 - **购买界面**：4 款生态农产 / CSA 商品，服务端定价，跳转 Rice 收银台，回跳后服务端查单与幂等交付。
-- **模拟环境**：未配置凭证时自动进入演示模式，可模拟登录、领取 10 DEMO、模拟收银台付款。
-- **真实接入**：乡建Dao OAuth（授权码 + PKCE S256）、积分收款（DEMO 或稻米）、社区广场发帖，均按环境变量切换。
+- **注册**：未配置凭证时自动进入演示模式，可登录、领取 10 稻米、模拟收银台付款。
+- **真实接入**：乡建Dao OAuth（授权码 + PKCE S256）、稻米积分收款、社区广场发帖，均按环境变量切换。
 
 ## 本地演示
 
@@ -23,8 +23,8 @@ npm start
 
 演示模式流程：
 
-1. 点击「模拟登录」，选一个测试账号。
-2. 在首页概览点「领取 10」，获得模拟 DEMO。
+1. 点击「登录」，选一个测试账号。
+2. 在首页概览点「领取 10」，获得 10 稻米。
 3. 到「任务公告栏」领取任务，再点「完成任务」，填写小结并勾选分享。
 4. 到「稻米购买」选商品，进入模拟收银台，点「确认付款」后返回查看订单。
 
@@ -40,7 +40,7 @@ cp .env.test.example .env
 
 1. **HTTPS 域名**：把域名反代到本服务，保留查询参数。示例用 `https://farm.example.com`。
 2. **乡建Dao 登录**：向管理员登记应用，环境填「xjdao.net 测试站」，回调 `https://farm.example.com/auth/xjdao/callback`，scope `identity profile posts:write`。拿到 `XJDAO_CLIENT_ID` 和 `XJDAO_CLIENT_SECRET`。如果管理员未开放发帖权限，把 `XJDAO_SCOPE` 改成 `identity profile`。
-3. **积分收款**：用收款账号登录 `https://xjdao.net/developer/payments`，注册积分支付应用，收款积分选 **DEMO**，返回地址填 `https://farm.example.com/rice/return`，取得 `RICE_PAYMENT_KEY`。
+3. **积分收款**：用收款账号登录 `https://xjdao.net/developer/payments`，注册积分支付应用，收款积分选 **稻米**，返回地址填 `https://farm.example.com/rice/return`，取得 `RICE_PAYMENT_KEY`。
 
 然后：
 
@@ -48,11 +48,11 @@ cp .env.test.example .env
 set -a; . ./.env; set +a; npm start
 ```
 
-测试积分是 DEMO，资产 ID `3mzxroabg7i5s`。任何乡建Dao 账号都能在 <https://point-demo.xjdao.net/faucet> 领 10 DEMO。价格通过 `RICE_PRICE_DIVISOR=100` 缩小，100 显示为 1 DEMO，足以完成付款验收。
+测试积分资产 ID 为 `3mzxroabg7i5s`。任何乡建Dao 账号都能在 <https://point-demo.xjdao.net/faucet> 领 10 稻米。价格通过 `RICE_PRICE_DIVISOR=100` 缩小，100 显示为 1 稻米，足以完成付款验收。
 
 ## 切换到稻米积分
 
-如果要收真实稻米而不是 DEMO：
+如果要收真实稻米：
 
 ```bash
 cp .env.rice.example .env
@@ -62,7 +62,7 @@ cp .env.rice.example .env
 
 1. 在 `https://xjdao.net/developer/payments` 注册收款应用时，**收款积分选「稻米」**；收款账号必须有稻米钱包。
 2. 从应用卡片复制「查看密钥」的完整值 → `RICE_PAYMENT_KEY`。
-3. 从应用卡片复制「积分 ID」→ `RICE_POINT_ID`。**不要沿用 DEMO 的 `3mzxroabg7i5s`**，否则查单会报资产不匹配。
+3. 从应用卡片复制「积分 ID」→ `RICE_POINT_ID`。**不要沿用测试资产的 `3mzxroabg7i5s`**，否则查单会报资产不匹配。
 4. `RICE_POINT_LABEL=稻米`，`FAUCET_CLAIM_URL` 留空，页面会自动隐藏「领取 10」按钮。
 5. 回调和返回地址仍填你自己的 HTTPS 域名：`/auth/xjdao/callback`、`/rice/return`。
 6. 付款账号需要持有稻米；不能用收款账号自己付款。
@@ -77,8 +77,8 @@ cp .env.rice.example .env
 
 - [ ] 点击登录，同意后回到首页，显示当前 handle。
 - [ ] 领取一个任务并提交小结，勾选分享后能在「我的记录」看到帖子链接。
-- [ ] 付款人在 Point Demo 领取 10 DEMO。
-- [ ] 购买「生态稻米试吃包」，进入 Rice 收银台，核对资产 DEMO、金额 1、收款方。
+- [ ] 付款人在 Point Demo 领取 10 稻米。
+- [ ] 购买「生态稻米试吃包」，进入 Rice 收银台，核对资产稻米、金额 1、收款方。
 - [ ] 确认付款并点「返回应用」，页面显示付款成功，订单状态为已付款。
 - [ ] 刷新返回页不会重复交付。
 - [ ] 退出后用另一个账号登录，看不到前一个账号的任务和订单。
@@ -108,7 +108,7 @@ docker run -d --env-file .env -p 127.0.0.1:19600:19600 -v board-data:/app/data r
 ```text
 server.mjs          路由、会话、订单、回跳核验与后台对账
 lib/config.mjs      环境变量与 URL 校验
-lib/oauth.mjs       乡建Dao OAuth、模拟登录、社区广场发帖
+lib/oauth.mjs       乡建Dao OAuth、登录、社区广场发帖
 lib/rice.mjs        建单、查单、核验、模拟收银台
 lib/store.mjs       JSON 原子存储
 lib/tasks.mjs       任务与商品定义
