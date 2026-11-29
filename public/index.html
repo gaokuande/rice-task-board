@@ -27,7 +27,7 @@
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow">把真实乡村需求，变成可参与的小任务</p>
-        <h1>一块田的事，<br>大家一起做。</h1>
+        <h1>一块田的事，<br><span class="accent">大家一起做。</span></h1>
         <p class="hero-desc">领取来自大理在地社区的任务，用照片、观察和记录留下痕迹。完成后可将成果分享到乡建社区广场；喜欢的农产，也能直接用稻米积分购买。</p>
         <div class="hero-actions">
           <button class="btn btn-primary" type="button" data-tab="tasks">去看看任务</button>
@@ -51,6 +51,12 @@
       </div>
     </section>
 
+    <div class="flow-strip" aria-label="参与流程">
+      <div class="flow-step"><span class="flow-num">01</span><div><strong>领取任务</strong><small>从公告栏挑选在地需求</small></div></div>
+      <div class="flow-step"><span class="flow-num">02</span><div><strong>留下记录</strong><small>完成并分享到社区广场</small></div></div>
+      <div class="flow-step"><span class="flow-num">03</span><div><strong>换稻米好物</strong><small>用积分支持本地农产</small></div></div>
+    </div>
+
     <nav class="tabs" role="tablist" aria-label="主导航">
       <button class="tab active" role="tab" aria-selected="true" data-tab="tasks" type="button">任务公告栏</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="shop" type="button">稻米购买</button>
@@ -62,6 +68,7 @@
         <div><h2>正在招募</h2><p>每个任务都来自真实乡村场景，领取后按步骤完成即可。</p></div>
         <span class="section-count" id="taskCount"></span>
       </div>
+      <div id="taskFilters" class="filters" aria-label="任务分类筛选"></div>
       <div id="taskGrid" class="grid task-grid"></div>
     </section>
 
