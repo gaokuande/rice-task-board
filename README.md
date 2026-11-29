@@ -71,6 +71,17 @@ cp .env.rice.example .env
 
 > 若使用正式环境（非 `xjdao.net`），把 `XJDAO_*`、`RICE_*` 的 origin 改成实际分配域名，并确认该环境已给收款账号开通稻米资产与钱包。
 
+## 注册入口与 Rice 付款增强
+
+- 页面右上角「注册」按钮直接打开 <https://point-demo.xjdao.net/>，新用户可先注册乡建Dao 账号并领取测试积分。
+- 建单前校验服务端定价；仅使用 `POST /v1/payment-intents` 和 `GET /v1/payment-intents/{id}` 两个官方商户接口。
+- 校验收银台 origin 与 `/point-checkout/` 路径，避免被跳转到非 Rice 站点。
+- 若配置了 `RICE_PAYEE_ACCOUNT_ID`，在建单、查单与交付前都会核对收款钱包 ID；未配置时按官方文档作为可选字段处理。
+- Rice 的 `invalid_app_credential`、`idempotency_conflict`、`invalid_order`、`payee_unavailable` 等错误会转成可理解的提示。
+- 同一商品存在待付款订单时复用仍有效的支付尝试；订单过期或关闭后会创建新支付尝试，并用 `retryOf` 保留与上一尝试的关联。
+- 返回页必须登录且只能查看自己的订单；交付前逐项核对支付订单 ID、外部订单号、资产、金额、状态与交易 ID，并阻止同一交易号重复交付。
+- 后台每 20 秒对未交付订单做有界查单，过期后仍做最后一次权威核验，用户不点「返回应用」也能恢复交付。
+
 ## 验收清单
 
 用**另一个**乡建Dao 账号作为付款人（不能与收款账号相同）：

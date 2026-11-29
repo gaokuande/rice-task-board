@@ -196,10 +196,29 @@ async function handle(req, res) {
     if (config.demoMode && rice.demoBalance(session.sub) < amount) {
       throw new HttpError(402, `模拟余额不足，请先领取 10 ${config.rice.label}`)
     }
-    const active = myOrders(session.sub).find((order) => order.sku === product.sku && order.status === 'pending' && !order.fulfilledAt)
+    const activeView = myOrders(session.sub).find((order) => order.sku === product.sku && order.status === 'pending' && !order.fulfilledAt)
     let payment
-    if (active) {
-      payment = await rice.getPayment(active.id)
+    if (activeView) {
+      const active = store.orderByRice(activeView.id)
+      payment = await rice.getPayment(active.riceId)
+      if (rice.verifyPayment(payment, active)) {
+        rice.fulfill(active.riceId, payment.transaction_id)
+        return json(res, 200, { ok: true, paid: true, orderId: active.riceId })
+      }
+      if (!rice.isPaymentActive(payment)) {
+        // Previous attempt is expired or closed: start a fresh attempt linked to the same product.
+        active.status = payment.status || 'expired'
+        store.saveOrder(active)
+        payment = await rice.createPayment({
+          externalId: `board-${randomUUID()}`,
+          amount,
+          userId: session.sub,
+          sku: product.sku,
+          retryOf: active.riceId,
+        })
+      } else {
+        payment = { ...payment, checkout_url: active.checkoutUrl || payment.checkout_url }
+      }
     } else {
       payment = await rice.createPayment({
         externalId: `board-${randomUUID()}`,
@@ -215,7 +234,7 @@ async function handle(req, res) {
     const riceId = url.searchParams.get('rice_order_id')
     if (!riceId) return html(res, 400, shell('缺少订单号', '<p>请从 Rice 收银台返回。</p>', 'warn'))
     try {
-      const session = oauth.sessionFrom(req)
+      const session = oauth.requireSession(req)
       const order = await settle(riceId, session)
       if (order?.fulfilledAt) {
         return html(res, 200, shell('付款成功', `<p>已收到 ${escape(config.rice.label)} 付款，商品已记入你的订单。</p><p>交易编号 <code>${escape(order.transactionId?.slice(-12) || '')}</code></p>`, 'ok'))

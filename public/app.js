@@ -48,7 +48,7 @@ function renderAll() {
 function renderHeader() {
   const { config, me } = state.data
   const badge = $('#modeBadge')
-  badge.textContent = config.demoMode ? '注册' : '测试站'
+  badge.textContent = '注册'
   badge.classList.toggle('badge-live', !config.demoMode)
   $('#authButton').textContent = me.user ? `${me.user.name} · 退出` : '登录'
   $('#balanceLabel').textContent = `我的 ${config.pointLabel} 余额`
@@ -224,6 +224,11 @@ async function buy(sku) {
   if (!state.data.me.user) return login()
   try {
     const result = await api('/api/orders', { method: 'POST', body: JSON.stringify({ sku }) })
+    if (result.paid) {
+      toast('订单已付款，已记入我的记录')
+      await load()
+      return setTab('mine')
+    }
     window.location.href = result.checkoutUrl
   } catch (error) { toast(error.message) }
 }
